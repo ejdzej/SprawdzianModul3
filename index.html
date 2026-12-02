@@ -1,32 +1,832 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="UTF-8"><title>Raport: 1TI - 5</title>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprawdzian INF.02 – Moduł 3</title>
+<style>
+  :root {
+    --primary: #0f172a;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --danger: #dc2626;
+    --success: #16a34a;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  input, textarea, select { user-select: text !important; -webkit-user-select: text !important; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.55;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .topbar-title { font-weight: 700; font-size: 1rem; }
+  .topbar-stats { display: flex; gap: 12px; align-items: center; font-weight: 600; flex-wrap: wrap; }
+  .badge-var { background: #1e293b; border: 1px solid #94a3b8; color: #e2e8f0; padding: 5px 10px; border-radius: 6px; font-size: 0.85rem; }
+  .badge-timer { background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; padding: 5px 12px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .badge-cheat { background: #450a0a; border: 1px solid #f87171; color: #fca5a5; padding: 5px 12px; border-radius: 6px; }
+  .container { max-width: 940px; margin: 28px auto 60px; padding: 0 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  h1, h2, h3 { margin-top: 0; color: var(--primary); }
+  .section-header {
+    border-left: 5px solid var(--accent);
+    padding-left: 14px;
+    margin-bottom: 18px;
+  }
+  .section-meta { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+  .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; max-width: 560px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #f8fafc;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); background: #fff; border-color: transparent; }
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 7px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn-danger { background: var(--danger); }
+  .btn-danger:hover { background: #b91c1c; }
+  .q-block { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0; }
+  .q-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .q-title { font-weight: 700; margin-bottom: 10px; color: #0f172a; }
+  .pts-tag { float: right; background: #e0f2fe; color: #0369a1; font-size: 0.8rem; padding: 2px 9px; border-radius: 99px; font-weight: 700; }
+  .options label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: 400;
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    background: #f8fafc;
+  }
+  .options label:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .diagram-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px;
+    border-radius: 8px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.86rem;
+    overflow-x: auto;
+    margin: 12px 0;
+    line-height: 1.4;
+    white-space: pre;
+  }
+  .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  @media (max-width: 720px) { .grid-form, .def-grid { grid-template-columns: 1fr; } }
+  .hidden { display: none !important; }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.85);
+    display: flex; align-items: center; justify-content: center; z-index: 999; padding: 20px;
+  }
+  .modal-box {
+    background: #fff; max-width: 500px; width: 100%; padding: 28px; border-radius: 12px; text-align: center;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.35);
+  }
+  .alert-info { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px 16px; border-radius: 6px; font-size: 0.92rem; margin-bottom: 16px; }
+  .alert-warn { background: #fef2f2; border-left: 4px solid #dc2626; padding: 12px 16px; border-radius: 6px; font-size: 0.92rem; margin-bottom: 16px; color: #7f1d1d; }
+  .toast-msg {
+    position: fixed; bottom: 20px; right: 20px; z-index: 1200;
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px;
+    border-left: 4px solid #f59e0b; font-size: 0.88rem; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+</style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;">
+
+<div class="topbar hidden" id="topbar">
+  <div class="topbar-title">INF.02 • Sprawdzian: Moduł 3</div>
+  <div class="topbar-stats">
+    <span class="badge-var" id="stationBadge">Stanowisko: -</span>
+    <span class="badge-var" id="variantBadge">Wariant: -</span>
+    <span class="badge-cheat" id="cheatCounter">Ostrzeżenia: 0 / 3</span>
+    <span class="badge-timer" id="timerDisplay">45:00</span>
+  </div>
+</div>
+
+<div class="container">
+  <!-- EKRAN STARTOWY -->
+  <div class="card" id="startScreen">
+    <h1>Sprawdzian wiadomości i umiejętności – Moduł 3</h1>
+    <p class="section-meta">Kwalifikacja INF.02 • Czas trwania: 45 minut • Maksymalna liczba punktów: 30 pkt (próg zaliczenia: 15 pkt / 50%)</p>
+
+    <div class="alert-info">
+      <strong>Struktura i rozkład czasu (45 min):</strong><br>
+      • <strong>Część I (6 pkt / ok. 6 min):</strong> 6 losowych pytań zamkniętych i prawda/fałsz z poszerzonego banku pytań (losowa kolejność pytań i odpowiedzi).<br>
+      • <strong>Część II (16 pkt / ok. 24 min):</strong> 4 zadania otwarte w wylosowanym wariancie (definicje/regułki topologii, okablowanie, modele OSI i TCP/IP, architektury P2P/Klient–Serwer i tryby transmisji).<br>
+      • <strong>Część III (8 pkt / ok. 12 min):</strong> 2 zaawansowane zadania analityczne i diagnostyczne w wylosowanym wariancie (domeny kolizyjne/rozgłoszeniowe, troubleshooting).<br>
+      • <strong>Zakończenie (ok. 3 min):</strong> Automatyczny zapis raportu i dziennika zdarzeń na Dysku Google nauczyciela.
+    </div>
+
+    <div class="alert-warn">
+      <strong>Zasady bezpieczeństwa (Anti-Cheat):</strong><br>
+      Każde wyjście z karty lub okna przeglądarki jest rejestrowane w raporcie. Po <strong>3 próbach wyjścia</strong> sprawdzian samoczynnie kończy się i wysyła raport w tle. Wklejanie tekstu do pól odpowiedzi otwartych jest zablokowane. Wynik punktowy nie jest wyświetlany na ekranie ucznia.
+    </div>
+
+    <div class="grid-form">
+      <div>
+        <label for="studentClass">Klasa / Grupa *</label>
+        <input type="text" id="studentClass" placeholder="np. 1TI" value="1TI" autocomplete="off">
+      </div>
+      <div>
+        <label for="stationNumber">Numer stanowiska komputerowego *</label>
+        <input type="text" id="stationNumber" placeholder="np. PC-05 lub 5" autocomplete="off">
+      </div>
+    </div>
+
+    <button class="btn" onclick="startExam()">Rozpocznij sprawdzian (45:00)</button>
+  </div>
+
+  <!-- FORMULARZ SPRAWDZIANU -->
+  <form id="examForm" class="hidden" onsubmit="return false;">
+    <div class="card">
+      <div class="section-header">
+        <h2>Część I. Zadania zamknięte i prawda/fałsz (0–6 pkt)</h2>
+        <div class="section-meta">Sugerowany czas: 6 minut • 6 losowych pytań po 1 punkcie (kolejność pytań i odpowiedzi losowa)</div>
+      </div>
+      <div id="mcqContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <h2>Część II. Zadania otwarte – definicje, projektowanie, okablowanie i modele (0–16 pkt)</h2>
+        <div class="section-meta">Sugerowany czas: 24 minuty • 4 zadania po 4 punkty każde</div>
+      </div>
+      <div id="part2Container"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <h2>Część III. Zaawansowane zadania analityczne i diagnostyczne (0–8 pkt)</h2>
+        <div class="section-meta">Sugerowany czas: 12 minut • 2 zadania po 4 punkty każde</div>
+      </div>
+      <div id="part3Container"></div>
+    </div>
+
+    <div class="card" style="text-align: center;">
+      <p style="color: var(--muted); margin-bottom: 16px;">Sprawdź uważnie swoje odpowiedzi przed wysłaniem arkusza.</p>
+      <button type="button" class="btn btn-danger" onclick="confirmFinish()">Zakończ sprawdzian i wyślij do nauczyciela</button>
+    </div>
+  </form>
+
+  <!-- EKRAN KOŃCOWY (BEZ WYNIKÓW UCZNIA) -->
+  <div class="card hidden" id="endScreen" style="text-align: center; padding: 40px 28px;">
+    <div style="font-size: 3rem; margin-bottom: 12px;">✅</div>
+    <h2>Sprawdzian został zakończony i przesłany</h2>
+    <p id="endReasonText" style="font-weight: 600; color: var(--primary);"></p>
+    <p id="uploadStatus" style="color: var(--accent); font-weight: 600; margin: 16px 0;">Trwa zapisywanie raportu na Dysku Google nauczyciela...</p>
+    <p style="color: var(--muted); font-size: 0.92rem; max-width: 580px; margin: 0 auto;">
+      Twój arkusz oraz dziennik przebiegu testu zostały przekazane nauczycielowi. Punkty ani ocena nie są wyświetlane na tym ekranie. Możesz zamknąć kartę przeglądarki.
+    </p>
+  </div>
+</div>
+
+<!-- MODAL OSTRZEŻENIA ANTI-CHEAT -->
+<div class="modal-overlay hidden" id="cheatModal">
+  <div class="modal-box">
+    <div style="font-size: 2.5rem; margin-bottom: 8px;">⚠️</div>
+    <h3 style="color: var(--danger);">Wykryto opuszczenie okna sprawdzianu!</h3>
+    <p id="cheatModalMsg" style="margin: 12px 0 20px;"></p>
+    <button class="btn" onclick="closeCheatModal()">Wracam do sprawdzianu</button>
+  </div>
+</div>
+
+<div class="toast-msg hidden" id="toastMsg"></div>
+
+<script>
+// Webhook Google Apps Script podpięty do Dysku Google nauczyciela
+const GOOGLE_SCRIPT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwjBWIH3BeC6D6j-A-VgtSd3X-BrSr8_e5NZK0njlXVP46fBQ5yw8rjidU44FWiFLvo/exec";
+
+const EXAM_DURATION_SEC = 45 * 60;
+const MAX_CHEAT_STRIKES = 3;
+
+let remainingSec = EXAM_DURATION_SEC;
+let timerInterval = null;
+let examActive = false;
+let examFinished = false;
+let cheatStrikes = 0;
+let lastCheatTimestamp = 0;
+let activeVariant = "A";
+let drawnMCQs = [];
+let eventLog = [];
+
+// Poszerzony bank 18 pytań zamkniętych i P/F (system losuje 6 dla każdego stanowiska)
+const MCQ_POOL = [
+  {
+    q: "W sieci lokalnej zbudowanej fizycznie w układzie gwiazdy zastosowano klasyczny koncentrator (Hub) zamiast przełącznika (Switch). Jaką topologię logiczną realizuje taka sieć?",
+    options: [
+      "Logiczną magistralę, ponieważ wszystkie podłączone stacje współdzielą jedno medium i tworzą jedną domenę kolizyjną.",
+      "Logiczną siatkę pełną (Full Mesh), ponieważ każdy komputer ma dedykowany kanał punkt-punkt.",
+      "Logiczny pierścień z przekazywaniem żetonu (Token Ring), eliminujący kolizje.",
+      "Logiczną hierarchię drzewa warstwy sieciowej (L3)."
+    ],
+    correct: 0
+  },
+  {
+    q: "Która metoda dostępu do nośnika transmisyjnego wykorzystuje mechanizm unikania kolizji wraz z opcjonalną wymianą ramek kontrolnych RTS/CTS w celu ograniczenia problemu ukrytego węzła?",
+    options: [
+      "CSMA/CA (IEEE 802.11)",
+      "CSMA/CD (IEEE 802.3)",
+      "Token Passing (IEEE 802.5)",
+      "FDDI"
+    ],
+    correct: 0
+  },
+  {
+    q: "Jaka jest prawidłowa kolejność jednostek danych protokołu (PDU) idąc od warstwy transportowej (L4), przez warstwę sieciową (L3), do warstwy łącza danych (L2) modelu ISO/OSI?",
+    options: [
+      "Segment → Pakiet → Ramka",
+      "Pakiet → Ramka → Segment",
+      "Ramka → Segment → Bit",
+      "Segment → Ramka → Pakiet"
+    ],
+    correct: 0
+  },
+  {
+    q: "Który tryb transmisji polega na wysłaniu pojedynczego strumienia danych do określonej grupy odbiorców subskrybujących dany kanał (np. transmisja IPTV w sieci lokalnej)?",
+    options: [
+      "Multicast",
+      "Unicast",
+      "Broadcast",
+      "Half-duplex"
+    ],
+    correct: 0
+  },
+  {
+    q: "[Prawda / Fałsz] Przełącznik warstwy 2 (Switch) bez skonfigurowanych sieci VLAN domyślnie blokuje ramki rozgłoszeniowe (Broadcast) i nie przekazuje ich na inne swoje porty.",
+    options: ["Fałsz", "Prawda"],
+    correct: 0
+  },
+  {
+    q: "[Prawda / Fałsz] W standardzie Ethernet 1000Base-T (Gigabit Ethernet) do prawidłowej transmisji danych wykorzystywane są wszystkie 4 pary żył (8 żył) skrętki miedzianej.",
+    options: ["Prawda", "Fałsz"],
+    correct: 0
+  },
+  {
+    q: "[Prawda / Fałsz] W trybie pełnego dupleksu (Full-Duplex) na łączu skrętkowym stacja może jednocześnie nadawać i odbierać dane bez powstawania kolizji.",
+    options: ["Prawda", "Fałsz"],
+    correct: 0
+  },
+  {
+    q: "[Prawda / Fałsz] W topologii fizycznej gwiazdy przerwanie przewodu łączącego jedną stację roboczą z przełącznikiem odłącza całą sieć lokalną.",
+    options: ["Fałsz", "Prawda"],
+    correct: 0
+  },
+  {
+    q: "Która warstwa modelu ISO/OSI odpowiada za fizyczne przesyłanie bitów w postaci sygnałów elektrycznych, optycznych lub radiowych przez medium transmisyjne?",
+    options: [
+      "Warstwa fizyczna (Warstwa 1)",
+      "Warstwa łącza danych (Warstwa 2)",
+      "Warstwa sieciowa (Warstwa 3)",
+      "Warstwa transportowa (Warstwa 4)"
+    ],
+    correct: 0
+  },
+  {
+    q: "Która warstwa modelu TCP/IP odpowiada za adresowanie logiczne (IP) oraz wyznaczanie tras (routing) pakietów między sieciami?",
+    options: [
+      "Warstwa internetu (Internet)",
+      "Warstwa dostępu do sieci (Network Access)",
+      "Warstwa transportowa (Transport)",
+      "Warstwa aplikacji (Application)"
+    ],
+    correct: 0
+  },
+  {
+    q: "Jaki rodzaj przewodu skrętkowego (przy wyłączonym Auto-MDI/MDI-X) stosowano historycznie do bezpośredniego połączenia dwóch komputerów (PC–PC) lub dwóch przełączników (Switch–Switch)?",
+    options: [
+      "Przewód skrosowany (np. T568A na jednym końcu i T568B na drugim)",
+      "Przewód prosty (T568B na obu końcach)",
+      "Przewód koncentryczny 75 Ω zakończony złączem BNC",
+      "Przewód konsolowy RS-232 (rollover)"
+    ],
+    correct: 0
+  },
+  {
+    q: "Jaki jest podstawowy sygnał kolizji w klasycznym Ethernetcie półdupleksowym z metodą CSMA/CD po wykryciu kolizji przez stację nadawczą?",
+    options: [
+      "Wysłanie krótkiego sygnału zakłócającego (jam signal) i odczekanie losowego czasu backoff",
+      "Natychmiastowe wyłączenie portu na przełączniku",
+      "Zmiana adresu MAC karty sieciowej na rozgłoszeniowy",
+      "Przełączenie routera w tryb bridge"
+    ],
+    correct: 0
+  },
+  {
+    q: "Która architektura sieciowa charakteryzuje się centralnym zarządzaniem kontami, uprawnieniami i zasobami oraz dobrze skaluje się powyżej kilkunastu/kilkudziesięciu stanowisk?",
+    options: [
+      "Architektura Klient–Serwer",
+      "Architektura Peer-to-Peer (P2P)",
+      "Topologia fizycznej magistrali",
+      "Tryb transmisji simplex"
+    ],
+    correct: 0
+  },
+  {
+    q: "Który tryb transmisji opisuje komunikację jednokierunkową, np. sygnał z czujnika nadającego wyłącznie w jednym kierunku bez odpowiedzi odbiornika?",
+    options: [
+      "Simplex",
+      "Half-duplex",
+      "Full-duplex",
+      "Broadcast"
+    ],
+    correct: 0
+  },
+  {
+    q: "W standardzie okablowania strukturalnego T568B, jakie kolory żył znajdują się na pinach 1 oraz 2 wtyku RJ-45?",
+    options: [
+      "Pin 1: biało-pomarańczowy, Pin 2: pomarańczowy",
+      "Pin 1: biało-zielony, Pin 2: zielony",
+      "Pin 1: niebieski, Pin 2: biało-niebieski",
+      "Pin 1: biało-brązowy, Pin 2: brązowy"
+    ],
+    correct: 0
+  },
+  {
+    q: "Które z poniższych urządzeń rozdziela domeny rozgłoszeniowe (nie przekazuje domyślnie pakietów broadcastowych z jednej podsieci do innej)?",
+    options: [
+      "Router (warstwa 3)",
+      "Koncentrator Hub (warstwa 1)",
+      "Przełącznik Switch bez VLAN (warstwa 2)",
+      "Wzmacniacz sygnału / Repeater (warstwa 1)"
+    ],
+    correct: 0
+  },
+  {
+    q: "W topologii siatki pełnej (Full Mesh) złożonej z n węzłów, ile bezpośrednich połączeń punkt–punkt występuje między węzłami?",
+    options: [
+      "n · (n − 1) / 2",
+      "n · 2",
+      "n − 1",
+      "2ⁿ"
+    ],
+    correct: 0
+  },
+  {
+    q: "[Prawda / Fałsz] Model TCP/IP posiada 7 warstw, identycznych pod względem nazewnictwa i podziału z modelem referencyjnym ISO/OSI.",
+    options: ["Fałsz", "Prawda"],
+    correct: 0
+  }
+];
+
+// 3 warianty (A, B, C) dla Części II i III
+const VARIANTS = {
+  A: {
+    p2_1: {
+      aLbl: "a) Topologia fizyczna a topologia logiczna (podaj obie definicje – 1 pkt):",
+      bLbl: "b) Topologia magistrali (Bus) – regułka i skutek przerwania kabla (1 pkt):",
+      cLbl: "c) Topologia gwiazdy (Star) oraz topologia drzewa (Tree) – definicje (1 pkt):",
+      dLbl: "d) Topologia pierścienia (Ring) oraz topologia siatki pełnej (Full Mesh) – definicje (1 pkt):"
+    },
+    p2_2: "1. Podaj kolejność kolorów żył od pinu 1 do pinu 8 w standardzie <strong>T568B</strong> (1 pkt).<br>2. Wyjaśnij różnicę w budowie i zastosowaniu między <strong>przewodem prostym</strong> a <strong>przewodem skrosowanym</strong> (podaj przykłady łączonych urządzeń) (2 pkt).<br>3. Wyjaśnij, jaką funkcję pełni mechanizm <strong>Auto-MDI/MDI-X</strong> (1 pkt):",
+    p2_3: "1. Podaj liczbę warstw w modelu <strong>ISO/OSI</strong> oraz <strong>TCP/IP</strong> i wyjaśnij odwzorowanie warstw między tymi modelami (2 pkt).<br>2. Opisz proces <strong>enkapsulacji</strong> przy wysyłaniu danych oraz <strong>dekapsulacji</strong> przy odbiorze (2 pkt):",
+    p2_4: "Firma rozbudowuje biuro z 4 do 28 komputerów i przechowuje poufne projekty.<br>1. Wybierz architekturę (<strong>P2P</strong> czy <strong>Klient–Serwer</strong>) i podaj trzy uzasadnienia techniczne (2 pkt).<br>2. Wyjaśnij różnicę między <strong>simplex</strong>, <strong>half-duplex</strong> i <strong>full-duplex</strong> oraz dlaczego full-duplex eliminuje kolizje na skrętce (2 pkt):",
+    p3_1: {
+      desc: "Przeanalizuj schemat sieci (brak VLAN, wszystkie porty przełącznika pracują w trybie full-duplex):",
+      diagram: `[PC-1] ---\\                                        /--- (port f0/2) --- [PC-4]
+[PC-2] ---- [ Koncentrator HUB-1 ] --- (port f0/1) [ Przełącznik S1 ] --- (port f0/3) --- [PC-5]
+[PC-3] ---/                                        \\--- (port g0/1) --- (port g0/0) [ Router R1 ] --- (port g0/1) --- [ Serwer Srv-1 ]`,
+      q: "1. Oblicz liczbę <strong>domen kolizyjnych</strong> i uzasadnij wynik dla poszczególnych segmentów (2 pkt).<br>2. Oblicz liczbę <strong>domen rozgłoszeniowych</strong> i wyjaśnij, które urządzenia decydują o ich granicach (2 pkt):"
+    },
+    p3_2: {
+      desc: "Sieć A (<code>192.168.10.0/24</code>): <code>PC-A</code> ma <code>192.168.10.15/24</code>, brama <code>192.168.10.1</code>, interfejs <code>R1 G0/0</code> = <code>192.168.10.1/24</code>.<br>Sieć B (<code>192.168.20.0/24</code>): <code>PC-B</code> ma <code>192.168.20.25/24</code>, brama <code>192.168.20.1</code>, interfejs <code>R1 G0/1</code> omyłkowo ustawiono jako <code>192.168.30.1/24</code>.",
+      q: "1. Wskaż warstwę modelu ISO/OSI, w której działa router, i wyjaśnij, dlaczego <code>ping 192.168.20.25</code> z <code>PC-A</code> kończy się niepowodzeniem (2 pkt).<br>2. Opisz kroki diagnostyczne (w tym polecenia sieciowe) oraz sposób naprawy konfiguracji (2 pkt):"
+    }
+  },
+  B: {
+    p2_1: {
+      aLbl: "a) Regułka topologii gwiazdy (Star) – układ połączeń i skutek awarii kabla stacji / urządzenia centralnego (1 pkt):",
+      bLbl: "b) Regułka topologii magistrali (Bus) – układ połączeń, terminatory i skutek przerwania magistrali (1 pkt):",
+      cLbl: "c) Regułka topologii pierścienia (Ring) oraz topologii siatki częściowej/pełnej (Mesh) (1 pkt):",
+      dLbl: "d) Regułka odróżniająca topologię fizyczną od topologii logicznej (podaj obie definicje) (1 pkt):"
+    },
+    p2_2: "1. Podaj kolejność kolorów żył od pinu 1 do pinu 8 w standardzie <strong>T568A</strong> (1 pkt).<br>2. Wyjaśnij, kiedy stosuje się <strong>przewód prosty</strong>, a kiedy <strong>przewód skrosowany</strong> (podaj przykłady par urządzeń) (2 pkt).<br>3. Wyjaśnij, czym różni się standard <strong>100Base-TX</strong> od <strong>1000Base-T</strong> pod względem wykorzystania par żył w skrętce (1 pkt):",
+    p2_3: "1. Wymień warstwy modelu <strong>TCP/IP</strong> i wskaż, które warstwy modelu <strong>ISO/OSI</strong> im odpowiadają (2 pkt).<br>2. Wyjaśnij pojęcia <strong>enkapsulacji</strong> oraz <strong>hermetyzacji/PDU</strong> (segment, pakiet, ramka, bity) (2 pkt):",
+    p2_4: "Pracownia ma 5 stanowisk i współdzieloną drukarkę, bez administratora etatowego i z niskim budżetem.<br>1. Jaką architekturę (<strong>Peer-to-Peer</strong> czy <strong>Klient–Serwer</strong>) wybierzesz i uzasadnij wybór trzema cechami (2 pkt).<br>2. Wyjaśnij różnicę między metodą dostępu <strong>CSMA/CD</strong> a <strong>CSMA/CA</strong> oraz po co stosuje się <strong>RTS/CTS</strong> (2 pkt):",
+    p3_1: {
+      desc: "Przeanalizuj schemat sieci (brak VLAN, wszystkie łącza przełącznika pracują w trybie full-duplex):",
+      diagram: `[PC-1] --- (port f0/1) --- [ Przełącznik S1 ] --- (port f0/2) --- [ Koncentrator HUB-2 ] --- [PC-2]
+                              | (port f0/3)                                  \\--- [PC-3]
+                              |
+                        [ Router R1 ] (g0/0) --- [ Przełącznik S2 ] --- (port f0/1) --- [PC-4]
+                                                                    \\--- (port f0/2) --- [PC-5]`,
+      q: "1. Oblicz dokładną liczbę <strong>domen kolizyjnych</strong> i wskaż, które urządzenia/porty je tworzą (2 pkt).<br>2. Oblicz dokładną liczbę <strong>domen rozgłoszeniowych</strong> i uzasadnij rolę przełączników S1, S2 oraz routera R1 (2 pkt):"
+    },
+    p3_2: {
+      desc: "Host <code>PC-1</code> (<code>10.0.10.50/24</code>, brama <code>10.0.10.1</code>) nie może połączyć się z serwerem <code>SRV-1</code> (<code>10.0.20.10/24</code>, brama <code>10.0.20.1</code>). Interfejs <code>R1 G0/0</code> ma adres <code>10.0.10.1/24</code>, a interfejs <code>R1 G0/1</code> ma adres <code>10.0.20.1/24</code>, ale jest w stanie <code>administratively down</code> (wyłączony).",
+      q: "1. Wyjaśnij rolę routera (warstwa L3) podczas przesyłania pakietu między dwiema podsieciami i wskaż przyczynę braku połączenia (2 pkt).<br>2. Podaj konkretne polecenia diagnostyczne na hoście i routerze oraz polecenia/kroki usuwające usterkę (2 pkt):"
+    }
+  },
+  C: {
+    p2_1: {
+      aLbl: "a) Regułka topologii drzewa (Tree) – budowa hierarchiczna i skutek uszkodzenia łącza gałęzi (1 pkt):",
+      bLbl: "b) Regułka topologii siatki pełnej (Full Mesh) – połączenia między węzłami i odporność na awarię kabla (1 pkt):",
+      cLbl: "c) Regułka topologii magistrali (Bus) oraz topologii pierścienia (Ring) (1 pkt):",
+      dLbl: "d) Definicja topologii fizycznej i definicja topologii logicznej (wyjaśnij różnicę) (1 pkt):"
+    },
+    p2_2: "1. Wymień kolejność żył (piny 1–8) w standardzie <strong>T568B</strong> (1 pkt).<br>2. Opisz budowę i zastosowanie <strong>kabla prostego</strong> oraz <strong>kabla skrosowanego</strong> (wskaż przykłady połączeń) (2 pkt).<br>3. Wyjaśnij działanie funkcji <strong>Auto-MDI/MDI-X</strong> (1 pkt):",
+    p2_3: "1. Porównaj model <strong>ISO/OSI</strong> (7 warstw) i model <strong>TCP/IP</strong> (4 warstwy) pod kątem podziału warstw górnych i dolnych (2 pkt).<br>2. Opisz przebieg <strong>enkapsulacji</strong> i <strong>dekapsulacji</strong> danych w sieci (2 pkt):",
+    p2_4: "Sieć bezprzewodowa Wi-Fi w kawiarni obsługuje kilkadziesiąt urządzeń przenośnych.<br>1. Jaką metodę dostępu do medium stosuje sieć Wi-Fi (<strong>CSMA/CA</strong> czy <strong>CSMA/CD</strong>) i dlaczego w sieciach radiowych nie stosuje się detekcji kolizji jak w klasycznym Ethernetcie? (2 pkt).<br>2. Wyjaśnij różnicę między architekturą <strong>Klient–Serwer</strong> a <strong>P2P</strong> oraz trybami <strong>half-duplex</strong> i <strong>full-duplex</strong> (2 pkt):",
+    p3_1: {
+      desc: "Przeanalizuj schemat sieci (brak VLAN, wszystkie porty przełącznika pracują w trybie full-duplex):",
+      diagram: `[PC-1] --- (port f0/1) --- [ Przełącznik S1 ] --- (port f0/2) --- [PC-2]
+                              | (port f0/4)
+                              |
+                        [ Router R1 ] --- (g0/0) --- [ Przełącznik S2 ] --- (port f0/1) --- [ Koncentrator HUB-1 ] --- [PC-3]
+                                                                      \\--- (port f0/2) --- [PC-4]  \\--- [PC-5]`,
+      q: "1. Wyznacz liczbę <strong>domen kolizyjnych</strong> i szczegółowo uzasadnij swój wynik (2 pkt).<br>2. Wyznacz liczbę <strong>domen rozgłoszeniowych</strong> i wyjaśnij zachowanie ramek broadcastowych w tym schemacie (2 pkt):"
+    },
+    p3_2: {
+      desc: "Komputer <code>PC-A</code> (<code>172.16.5.12</code>, maska <code>255.255.255.0</code>) ma błędnie wpisaną bramę domyślną <code>172.16.6.1</code>, podczas gdy interfejs routera <code>R1 G0/0</code> w podsieci <code>172.16.5.0/24</code> ma adres <code>172.16.5.1/24</code>, a <code>PC-B</code> ma adres <code>172.16.8.20/24</code> (brama <code>172.16.8.1</code>, interfejs <code>R1 G0/1</code> = <code>172.16.8.1/24</code>).",
+      q: "1. Wyjaśnij, w której warstwie działa router i dlaczego pakiety z <code>PC-A</code> do <code>PC-B</code> nie docierają do celu (2 pkt).<br>2. Opisz diagnostykę (polecenia systemowe/sieciowe) oraz sposób naprawy błędu (2 pkt):"
+    }
+  }
+};
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastMsg");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+function logEvent(type, detail) {
+  eventLog.push({
+    time: new Date().toLocaleTimeString("pl-PL"),
+    elapsedSec: EXAM_DURATION_SEC - remainingSec,
+    type,
+    detail
+  });
+}
+
+function renderExamContent() {
+  const picked = shuffleArray(MCQ_POOL).slice(0, 6);
+  drawnMCQs = picked.map((item, idx) => {
+    const mapped = item.options.map((text, i) => ({ text, isCorrect: i === item.correct }));
+    const shuffledOpts = shuffleArray(mapped);
+    return { num: idx + 1, q: item.q, shuffledOpts };
+  });
+
+  document.getElementById("mcqContainer").innerHTML = drawnMCQs.map(item => `
+    <div class="q-block">
+      <div class="q-title"><span class="pts-tag">1 pkt</span>${item.num}. ${item.q}</div>
+      <div class="options">
+        ${item.shuffledOpts.map((opt, oIdx) => {
+          const letter = ["A", "B", "C", "D"][oIdx];
+          return `<label><input type="radio" name="mcq_${item.num}" value="${oIdx}"> <span><strong>${letter})</strong> ${opt.text}</span></label>`;
+        }).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  const varKeys = ["A", "B", "C"];
+  activeVariant = varKeys[Math.floor(Math.random() * varKeys.length)];
+  document.getElementById("variantBadge").textContent = `Wariant: ${activeVariant}`;
+  const v = VARIANTS[activeVariant];
+
+  document.getElementById("part2Container").innerHTML = `
+    <div class="q-block">
+      <div class="q-title"><span class="pts-tag">4 pkt</span>Zadanie 2.1. Definicje i regułki topologii sieciowych</div>
+      <div class="def-grid">
+        <div><label for="o2_1a">${v.p2_1.aLbl}</label><textarea id="o2_1a" placeholder="Wpisz precyzyjną regułkę..."></textarea></div>
+        <div><label for="o2_1b">${v.p2_1.bLbl}</label><textarea id="o2_1b" placeholder="Wpisz precyzyjną regułkę..."></textarea></div>
+        <div><label for="o2_1c">${v.p2_1.cLbl}</label><textarea id="o2_1c" placeholder="Wpisz precyzyjną regułkę..."></textarea></div>
+        <div><label for="o2_1d">${v.p2_1.dLbl}</label><textarea id="o2_1d" placeholder="Wpisz precyzyjną regułkę..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-title"><span class="pts-tag">4 pkt</span>Zadanie 2.2. Standardy okablowania Ethernet</div>
+      <label for="o2_2">${v.p2_2}</label>
+      <textarea id="o2_2" style="min-height: 135px;"></textarea>
+    </div>
+
+    <div class="q-block">
+      <div class="q-title"><span class="pts-tag">4 pkt</span>Zadanie 2.3. Modele ISO/OSI oraz TCP/IP i enkapsulacja</div>
+      <label for="o2_3">${v.p2_3}</label>
+      <textarea id="o2_3" style="min-height: 135px;"></textarea>
+    </div>
+
+    <div class="q-block">
+      <div class="q-title"><span class="pts-tag">4 pkt</span>Zadanie 2.4. Architektury sieciowe, dostęp do medium i tryby transmisji</div>
+      <label for="o2_4">${v.p2_4}</label>
+      <textarea id="o2_4" style="min-height: 135px;"></textarea>
+    </div>
+  `;
+
+  document.getElementById("part3Container").innerHTML = `
+    <div class="q-block">
+      <div class="q-title"><span class="pts-tag">4 pkt</span>Zadanie 3.1. Domeny kolizyjne i rozgłoszeniowe</div>
+      <p>${v.p3_1.desc}</p>
+      <div class="diagram-box">${v.p3_1.diagram}</div>
+      <label for="o3_1">${v.p3_1.q}</label>
+      <textarea id="o3_1" style="min-height: 135px;"></textarea>
+    </div>
+
+    <div class="q-block">
+      <div class="q-title"><span class="pts-tag">4 pkt</span>Zadanie 3.2. Diagnostyka usterki sieciowej (Troubleshooting)</div>
+      <p>${v.p3_2.desc}</p>
+      <label for="o3_2">${v.p3_2.q}</label>
+      <textarea id="o3_2" style="min-height: 135px;"></textarea>
+    </div>
+  `;
+
+  document.querySelectorAll("textarea").forEach(ta => {
+    ta.addEventListener("paste", e => {
+      e.preventDefault();
+      logEvent("PASTE_BLOCKED", `Próba wklejenia tekstu do pola #${ta.id}`);
+      showToast("Wklejanie tekstu do pól otwartych jest zablokowane.");
+    });
+    ta.addEventListener("drop", e => {
+      e.preventDefault();
+      logEvent("DROP_BLOCKED", `Próba upuszczenia tekstu do pola #${ta.id}`);
+    });
+  });
+}
+
+function startExam() {
+  const cls = document.getElementById("studentClass").value.trim();
+  const station = document.getElementById("stationNumber").value.trim();
+
+  if (!cls || !station) {
+    alert("Uzupełnij klasę oraz numer stanowiska komputerowego przed rozpoczęciem!");
+    return;
+  }
+
+  renderExamContent();
+  document.getElementById("stationBadge").textContent = `Klasa: ${cls} | Stanowisko: ${station}`;
+  logEvent("EXAM_START", `Klasa: ${cls}, Stanowisko: ${station}, Wariant: ${activeVariant}`);
+
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("topbar").classList.remove("hidden");
+  document.getElementById("examForm").classList.remove("hidden");
+
+  examActive = true;
+  startTimer();
+  enableAntiCheat();
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    remainingSec--;
+    updateTimerDisplay();
+    if (remainingSec <= 0) {
+      finishExam("Upłynął regulaminowy czas 45 minut");
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(Math.max(0, remainingSec) / 60);
+  const s = Math.max(0, remainingSec) % 60;
+  document.getElementById("timerDisplay").textContent =
+    String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+function registerCheatAttempt(reason) {
+  if (!examActive || examFinished) return;
+  const now = Date.now();
+  if (now - lastCheatTimestamp < 1200) return;
+  lastCheatTimestamp = now;
+
+  cheatStrikes++;
+  logEvent("ANTI_CHEAT_STRIKE", `Naruszenie ${cheatStrikes}/${MAX_CHEAT_STRIKES}: ${reason}`);
+  document.getElementById("cheatCounter").textContent = `Ostrzeżenia: ${cheatStrikes} / ${MAX_CHEAT_STRIKES}`;
+
+  if (cheatStrikes >= MAX_CHEAT_STRIKES) {
+    document.getElementById("cheatModal").classList.add("hidden");
+    finishExam("Automatyczna blokada po 3 próbach wyjścia z karty/okna przeglądarki");
+  } else {
+    document.getElementById("cheatModalMsg").innerHTML =
+      `Zarejestrowano próbę wyjścia z okna sprawdzianu (<strong>${reason}</strong>).<br>Liczba ostrzeżeń: <strong>${cheatStrikes} z ${MAX_CHEAT_STRIKES}</strong>.<br>Kolejne naruszenie na poziomie 3/3 spowoduje natychmiastowe zakończenie testu i wysyłkę raportu!`;
+    document.getElementById("cheatModal").classList.remove("hidden");
+  }
+}
+
+function closeCheatModal() {
+  document.getElementById("cheatModal").classList.add("hidden");
+}
+
+function enableAntiCheat() {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) registerCheatAttempt("zmiana karty / minimalizacja okna");
+  });
+
+  window.addEventListener("blur", () => {
+    registerCheatAttempt("utrata fokusu okna przeglądarki");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!examActive || examFinished) return;
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+      (e.ctrlKey && ["U", "S", "P"].includes(e.key.toUpperCase()))
+    ) {
+      e.preventDefault();
+      registerCheatAttempt("niedozwolony skrót klawiszowy");
+    }
+  });
+}
+
+function confirmFinish() {
+  if (confirm("Czy na pewno chcesz zakończyć sprawdzian i wysłać odpowiedzi do nauczyciela?")) {
+    finishExam("Ręczne zakończenie przez ucznia");
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function finishExam(finishReason) {
+  if (examFinished) return;
+  examFinished = true;
+  examActive = false;
+  clearInterval(timerInterval);
+  logEvent("EXAM_FINISH", finishReason);
+
+  const className = document.getElementById("studentClass").value.trim();
+  const station = document.getElementById("stationNumber").value.trim();
+  const finishedAt = new Date().toLocaleString("pl-PL");
+
+  let mcqPoints = 0;
+  const mcqSummary = drawnMCQs.map(item => {
+    const sel = document.querySelector(`input[name="mcq_${item.num}"]:checked`);
+    const idx = sel ? parseInt(sel.value, 10) : -1;
+    const chosen = idx >= 0 ? item.shuffledOpts[idx] : null;
+    const ok = !!(chosen && chosen.isCorrect);
+    if (ok) mcqPoints += 1;
+    const correctText = item.shuffledOpts.find(o => o.isCorrect).text;
+    return `P${item.num}: ${chosen ? chosen.text : "BRAK"} | Poprawna: ${correctText} -> ${ok ? "1 pkt" : "0 pkt"}`;
+  });
+
+  const openVals = {
+    o2_1a: document.getElementById("o2_1a").value.trim(),
+    o2_1b: document.getElementById("o2_1b").value.trim(),
+    o2_1c: document.getElementById("o2_1c").value.trim(),
+    o2_1d: document.getElementById("o2_1d").value.trim(),
+    o2_2: document.getElementById("o2_2").value.trim(),
+    o2_3: document.getElementById("o2_3").value.trim(),
+    o2_4: document.getElementById("o2_4").value.trim(),
+    o3_1: document.getElementById("o3_1").value.trim(),
+    o3_2: document.getElementById("o3_2").value.trim()
+  };
+
+  const logHtml = eventLog.length
+    ? eventLog.map(ev => `<li>[${escapeHtml(ev.time)}] (+${ev.elapsedSec}s) <strong>${escapeHtml(ev.type)}</strong>: ${escapeHtml(ev.detail)}</li>`).join("")
+    : "<li>Brak zdarzeń</li>";
+
+  const safeSlug = `${className}_Stanowisko_${station}_Wariant${activeVariant}`
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9_-]+/g, "_");
+  const filename = `Sprawdzian_Modul3_${safeSlug}.html`;
+
+  const reportHtml = `<!DOCTYPE html>
+<html lang="pl"><head><meta charset="UTF-8"><title>Raport: ${escapeHtml(className)} - ${escapeHtml(station)}</title>
 <style>body{font-family:Segoe UI,Arial,sans-serif;max-width:920px;margin:20px auto;line-height:1.5;color:#1e293b}
 table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left;vertical-align:top}
 th{background:#f1f5f9}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:6px;white-space:pre-wrap;margin-top:4px}</style></head>
 <body>
-<h2>Raport ze sprawdzianu – Moduł 3 (INF.02) | Wariant C</h2>
+<h2>Raport ze sprawdzianu – Moduł 3 (INF.02) | Wariant ${escapeHtml(activeVariant)}</h2>
 <table>
-<tr><th>Klasa / Stanowisko</th><td>Klasa: <strong>1TI</strong> | Stanowisko komputerowe: <strong>5</strong></td></tr>
-<tr><th>Data zakończenia</th><td>2.12.2026, 03:32:48</td></tr>
-<tr><th>Tryb zakończenia</th><td>Ręczne zakończenie przez ucznia | Ostrzeżenia Anti-Cheat: 1/3</td></tr>
-<tr><th>Część I (automatyczna)</th><td><strong>3 / 6 pkt</strong><br>P1: 2ⁿ | Poprawna: n · (n − 1) / 2 -&gt; 0 pkt<br>P2: Pin 1: biało-pomarańczowy, Pin 2: pomarańczowy | Poprawna: Pin 1: biało-pomarańczowy, Pin 2: pomarańczowy -&gt; 1 pkt<br>P3: Przewód prosty (T568B na obu końcach) | Poprawna: Przewód skrosowany (np. T568A na jednym końcu i T568B na drugim) -&gt; 0 pkt<br>P4: Warstwa fizyczna (Warstwa 1) | Poprawna: Warstwa fizyczna (Warstwa 1) -&gt; 1 pkt<br>P5: Broadcast | Poprawna: Multicast -&gt; 0 pkt<br>P6: Architektura Klient–Serwer | Poprawna: Architektura Klient–Serwer -&gt; 1 pkt</td></tr>
+<tr><th>Klasa / Stanowisko</th><td>Klasa: <strong>${escapeHtml(className)}</strong> | Stanowisko komputerowe: <strong>${escapeHtml(station)}</strong></td></tr>
+<tr><th>Data zakończenia</th><td>${escapeHtml(finishedAt)}</td></tr>
+<tr><th>Tryb zakończenia</th><td>${escapeHtml(finishReason)} | Ostrzeżenia Anti-Cheat: ${cheatStrikes}/${MAX_CHEAT_STRIKES}</td></tr>
+<tr><th>Część I (automatyczna)</th><td><strong>${mcqPoints} / 6 pkt</strong><br>${mcqSummary.map(escapeHtml).join("<br>")}</td></tr>
 <tr><th>Część II i III (do oceny)</th><td>Maksymalnie 24 pkt (6 zadań po 4 pkt). Łączny max sprawdzianu: 30 pkt (próg zaliczenia: 15 pkt).</td></tr>
 </table>
-<h3>Odpowiedzi otwarte (Wariant C)</h3>
+<h3>Odpowiedzi otwarte (Wariant ${escapeHtml(activeVariant)})</h3>
 <table>
 <tr><th>Zadanie</th><th>Treść odpowiedzi ucznia</th><th>Pkt (0–4)</th></tr>
 <tr><td><strong>2.1 Definicje topologii (4 pkt)</strong></td><td>
-<div><strong>a:</strong><div class="box"></div></div>
-<div><strong>b:</strong><div class="box"></div></div>
-<div><strong>c:</strong><div class="box"></div></div>
-<div><strong>d:</strong><div class="box"></div></div>
+<div><strong>a:</strong><div class="box">${escapeHtml(openVals.o2_1a)}</div></div>
+<div><strong>b:</strong><div class="box">${escapeHtml(openVals.o2_1b)}</div></div>
+<div><strong>c:</strong><div class="box">${escapeHtml(openVals.o2_1c)}</div></div>
+<div><strong>d:</strong><div class="box">${escapeHtml(openVals.o2_1d)}</div></div>
 </td><td></td></tr>
-<tr><td><strong>2.2 Okablowanie (4 pkt)</strong></td><td><div class="box"></div></td><td></td></tr>
-<tr><td><strong>2.3 Modele OSI i TCP/IP (4 pkt)</strong></td><td><div class="box"></div></td><td></td></tr>
-<tr><td><strong>2.4 P2P/KS, dostęp i tryby (4 pkt)</strong></td><td><div class="box"></div></td><td></td></tr>
-<tr><td><strong>3.1 Domeny (4 pkt)</strong></td><td><div class="box"></div></td><td></td></tr>
-<tr><td><strong>3.2 Troubleshooting (4 pkt)</strong></td><td><div class="box"></div></td><td></td></tr>
+<tr><td><strong>2.2 Okablowanie (4 pkt)</strong></td><td><div class="box">${escapeHtml(openVals.o2_2)}</div></td><td></td></tr>
+<tr><td><strong>2.3 Modele OSI i TCP/IP (4 pkt)</strong></td><td><div class="box">${escapeHtml(openVals.o2_3)}</div></td><td></td></tr>
+<tr><td><strong>2.4 P2P/KS, dostęp i tryby (4 pkt)</strong></td><td><div class="box">${escapeHtml(openVals.o2_4)}</div></td><td></td></tr>
+<tr><td><strong>3.1 Domeny (4 pkt)</strong></td><td><div class="box">${escapeHtml(openVals.o3_1)}</div></td><td></td></tr>
+<tr><td><strong>3.2 Troubleshooting (4 pkt)</strong></td><td><div class="box">${escapeHtml(openVals.o3_2)}</div></td><td></td></tr>
 </table>
 <h3>Dziennik zdarzeń Anti-Cheat</h3>
-<ul><li>[03:30:08] (+0s) <strong>EXAM_START</strong>: Klasa: 1TI, Stanowisko: 5, Wariant: C</li><li>[03:30:13] (+5s) <strong>ANTI_CHEAT_STRIKE</strong>: Naruszenie 1/3: utrata fokusu okna przeglądarki</li><li>[03:32:48] (+159s) <strong>EXAM_FINISH</strong>: Ręczne zakończenie przez ucznia</li></ul>
-</body></html>
+<ul>${logHtml}</ul>
+</body></html>`;
+
+  document.getElementById("topbar").classList.add("hidden");
+  document.getElementById("examForm").classList.add("hidden");
+  document.getElementById("endScreen").classList.remove("hidden");
+  document.getElementById("endReasonText").textContent = `Klasa: ${className} | Stanowisko: ${station} | Status: ${finishReason} (Wariant ${activeVariant})`;
+
+  try {
+    const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {}
+
+  const payload = {
+    finishedAt,
+    className,
+    number: station,
+    name: `Stanowisko ${station} [Wariant ${activeVariant}]`,
+    totalPoints: `${mcqPoints} + [do oceny: max 24] / 30`,
+    percent: "Do uzupełnienia po ocenie zadań otwartych",
+    grade: "Oczekuje na ocenę",
+    mcqPoints: `${mcqPoints}/6`,
+    calcPoints: "Cz. II (max 16)",
+    part3Points: "Cz. III (max 8)",
+    cheatStrikes,
+    finishReason,
+    osiOpenText: `Wariant ${activeVariant} | 2.1: ${openVals.o2_1a} | ${openVals.o2_1b} | ${openVals.o2_1c} | ${openVals.o2_1d} || 2.2: ${openVals.o2_2} || 2.3: ${openVals.o2_3} || 2.4: ${openVals.o2_4}`,
+    stOpenText: `Wariant ${activeVariant} | 3.1: ${openVals.o3_1} || 3.2: ${openVals.o3_2} || Log: ${JSON.stringify(eventLog)}`,
+    filename,
+    reportHtml
+  };
+
+  fetch(GOOGLE_SCRIPT_WEBHOOK_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    const st = document.getElementById("uploadStatus");
+    st.style.color = "var(--success)";
+    st.textContent = "✅ Raport wraz z dziennikiem przebiegu został przesłany na Dysk Google nauczyciela.";
+  })
+  .catch(() => {
+    const st = document.getElementById("uploadStatus");
+    st.style.color = "var(--danger)";
+    st.textContent = "⚠️ Brak połączenia z chmurą – zapisano kopię zapasową pliku HTML na komputerze. Przekaż ją nauczycielowi.";
+  });
+}
+</script>
+</body>
+</html>
